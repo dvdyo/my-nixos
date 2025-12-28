@@ -4,5 +4,6 @@
 {
   imports = [
     ./fonts.nix
+    ./compositors
   ];
 }
