@@ -3,6 +3,7 @@
 }:
 {
   imports = [
+    ./vim.nix
     # ./nvf
   ];
 }

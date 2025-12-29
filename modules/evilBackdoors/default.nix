@@ -1,0 +1,8 @@
+{
+  ...
+}:
+{
+  imports = [
+    ./gemini-cli.nix
+  ];
+}
