@@ -14,6 +14,9 @@
   # Enable VM guest services for convenience
   custom.virtualization.qemu-guest.enable = true;
 
+  # Enable Audio
+  custom.services.audio.enable = true;
+
   # Enable Libvirt Host (Nested Virtualization test)
   custom.virtualization.libvirt.enable = true;
 
