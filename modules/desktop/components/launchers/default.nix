@@ -1,0 +1,8 @@
+{
+  ...
+}:
+{
+  imports = [
+  ./vicinae.nix
+  ];
+}
