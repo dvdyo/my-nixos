@@ -19,7 +19,7 @@ in
     };
     userEmail = mkOption {
       type = str;
-      default = "dvd@example.com";
+      default = "153532812+dvdyo@users.noreply.github.com";
       description = "Git user email";
     };
   };
