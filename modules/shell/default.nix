@@ -11,7 +11,9 @@ in
   imports = [
     ./fzf.nix
     ./tmux
+    ./archive.nix
     ./bat.nix
+    ./python.nix
     ./direnv.nix
     ./eza.nix
     ./fd.nix
@@ -35,9 +37,11 @@ in
     custom.shell = {
       fzf.enable = mkDefault true;
       tmux.enable = mkDefault true;
+      archive.enable = mkDefault true;
       fish.enable = mkDefault true;
       starship.enable = mkDefault true;
       bat.enable = mkDefault true;
+      python.enable = mkDefault true;
       eza.enable = mkDefault true;
       fd.enable = mkDefault true;
       ripgrep.enable = mkDefault true;
