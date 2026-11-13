@@ -23,7 +23,7 @@ in
     custom.socials = {
       vesktop.enable = mkDefault true;
       ayugram.enable = mkDefault true;
-      gophertube.enable = mkDefault true;
+      gophertube.enable = mkDefault false;
     };
   };
 }
