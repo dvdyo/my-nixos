@@ -127,6 +127,9 @@ in
           "{cb31ec5d-c49a-4e5a-b240-16c767444f62}".installation_mode = "force_installed";
           "{cb31ec5d-c49a-4e5a-b240-16c767444f62}".install_url =
             "https://addons.mozilla.org/en-US/firefox/downloads/latest/indie-wiki-buddy/latest.xpi";
+          "tridactyl.vim@cmcaine.co.uk".installation_mode = "force_installed";
+          "tridactyl.vim@cmcaine.co.uk".install_url =
+            "https://addons.mozilla.org/en-US/firefox/downloads/latest/tridactyl-vim/latest.xpi";
           "{eb8c4a94-e603-49ef-8e81-73d3c4cc04ff}".installation_mode = "force_installed";
           "{eb8c4a94-e603-49ef-8e81-73d3c4cc04ff}".install_url =
             "https://addons.mozilla.org/firefox/downloads/latest/gruvbox-dark-theme/latest.xpi";
