@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.custom.evilBackdoors.gemini-cli;
+  cfg = config.custom.evilBackdoors.antigravity-cli;
   inherit (lib)
     mkEnableOption
     mkIf
@@ -14,8 +14,8 @@ let
     ;
 in
 {
-  options.custom.evilBackdoors.gemini-cli = {
-    enable = mkEnableOption "Enable Gemini CLI";
+  options.custom.evilBackdoors.antigravity-cli = {
+    enable = mkEnableOption "Enable Gemini Antigravity";
     projectId = mkOption {
       type = types.str;
       default = "";
@@ -24,7 +24,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    environment.systemPackages = [ pkgs.gemini-cli ];
+    environment.systemPackages = [ pkgs.antigravity-cli ];
 
     environment.sessionVariables = mkIf (cfg.projectId != "") {
       GOOGLE_CLOUD_PROJECT = cfg.projectId;

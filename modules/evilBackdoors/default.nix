@@ -9,7 +9,7 @@ let
 in
 {
   imports = [
-    ./gemini-cli.nix
+    ./antigravity.nix
     ./codex.nix
 
   ];
@@ -20,7 +20,7 @@ in
 
   config = mkIf cfg.enable {
     custom.evilBackdoors = {
-      gemini-cli.enable = mkDefault false;
+      antigravity.enable = mkDefault false;
       codex.enable = mkDefault true;
     };
   };
