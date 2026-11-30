@@ -20,7 +20,7 @@ in
 
   config = mkIf cfg.enable {
     custom.evilBackdoors = {
-      antigravity-cli.enable = mkDefault false;
+      antigravity-cli.enable = mkDefault true;
       codex.enable = mkDefault true;
     };
   };
