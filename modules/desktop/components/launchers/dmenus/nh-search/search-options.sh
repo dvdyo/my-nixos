@@ -4,20 +4,22 @@ LIMIT="${NH_SEARCH_FUZZEL_LIMIT:-40}"
 query=$(nh_search_prompt "Search NixOS options...") || exit 0
 [ -z "$query" ] && exit 0
 
+nh_search_notify_transient "Searching NixOS options for '$query'..."
+
 results=$(nh search options "$query" --json --limit "$LIMIT" --scope=nixpkgs 2>/dev/null) || {
     nh_search_notify "Search failed (no network, or nh error)"
     exit 1
 }
 
-count=$(printf '%s' "$results" | jq '.results | length')
+# select(.type == "option") is a belt-and-suspenders filter on top of
+# --scope=nixpkgs, since home-manager-option entries have been observed
+# even with that scope set.
+count=$(printf '%s' "$results" | jq '[.results[] | select(.type == "option")] | length')
 if [ "$count" -eq 0 ]; then
     nh_search_notify "No NixOS options for '$query'"
     exit 0
 fi
 
-# select(.type == "option") is a belt-and-suspenders filter on top of
-# --scope=nixpkgs, since home-manager-option entries have been observed
-# even with that scope set.
 selection=$(printf '%s' "$results" | jq -r '
     .results[]
     | select(.type == "option")
@@ -36,16 +38,16 @@ selection=$(printf '%s' "$results" | jq -r '
         )
       ]
     | @tsv
-' | nh_search_pick "Select option...")
+' | nh_search_pick "Select option...") || exit 0
 
 [ -z "$selection" ] && exit 0
 opt=$(printf '%s' "$selection" | cut -f1)
 
-action=$(printf '%s\n%s\n%s\n' \
+action=$(printf '%s\n' \
     "Copy option name ($opt)" \
     "Copy '$opt = ;' skeleton" \
     "Open on search.nixos.org" \
-    | nh_search_pick_action "Action for $opt...")
+    | nh_search_pick_action "Action for $opt...") || exit 0
 
 [ -z "$action" ] && exit 0
 
@@ -59,6 +61,7 @@ case "$action" in
         nh_search_notify "Copied '$opt = ;'"
         ;;
     "Open on search.nixos.org"*)
-        "$BROWSER_CMD" "https://search.nixos.org/options?query=$(printf '%s' "$opt" | sed 's/ /%20/g')" &
+        encoded=$(nh_search_urlencode "$opt")
+        "$BROWSER_CMD" "https://search.nixos.org/options?query=$encoded" </dev/null >/dev/null 2>&1 &
         ;;
 esac

@@ -12,10 +12,11 @@ let
     name = "vm-menu";
     runtimeInputs = with pkgs; [
       libvirt # virsh
-      virt-viewer
+      virt-manager
       fuzzel
       libnotify # notify-send
       gnugrep # grep -P used for network-name extraction
+      coreutils # cut
     ];
     text = builtins.readFile ./vm-menu.sh;
   };

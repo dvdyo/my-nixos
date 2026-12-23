@@ -21,5 +21,13 @@ nh_search_pick_action() {
 }
 
 nh_search_notify() {
-    notify-send "nh search" "$1"
+    notify-send -- "nh search" "$1" || true
+}
+
+nh_search_notify_transient() {
+    notify-send -t 2000 -- "nh search" "$1" || true
+}
+
+nh_search_urlencode() {
+    jq -rn --arg q "$1" '$q | @uri'
 }

@@ -8,23 +8,22 @@ let
   cfg = config.custom.desktop.components.launchers.dmenus.keepassMenu;
   inherit (lib) mkEnableOption mkIf mkOption types;
 
-  scriptFile = pkgs.replaceVars ./keepass-menu.sh {
-    database = cfg.database;
-    maxAttempts = toString cfg.maxAttempts;
-  };
-
   keepassMenu = pkgs.writeShellApplication {
     name = "keepass-menu";
     runtimeInputs = with pkgs; [
       keepassxc
       fuzzel
       wtype
+      wl-clipboard
       libnotify
+      coreutils
+      gnugrep
+      gawk
     ];
     text = ''
-      # shellcheck source=/dev/null
-      source "${scriptFile}"
-    '';
+      DB=${lib.escapeShellArg cfg.database}
+      MAX_ATTEMPTS=${toString cfg.maxAttempts}
+    '' + builtins.readFile ./keepass-menu.sh;
   };
 
   keepassMenuDesktopItem = pkgs.makeDesktopItem {
@@ -46,7 +45,7 @@ in
     enable = mkEnableOption "Fuzzel-integrated keepassxc-cli dmenu wrapper";
 
     database = mkOption {
-      type = types.path;
+      type = types.str;
       description = "Path to the KeePassXC database (.kdbx) file.";
     };
 

@@ -34,6 +34,8 @@ in
         networkmanagerDmenu.enable = true;
         powerMenu.enable = true;
         bluetoothMenu.enable = true;
+        tailscaleMenu.enable = true;
+        audioMenu.enable = true;
       };
       
       

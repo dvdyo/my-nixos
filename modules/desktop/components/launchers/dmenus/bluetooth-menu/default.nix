@@ -8,10 +8,6 @@ let
   cfg = config.custom.desktop.components.launchers.dmenus.bluetoothMenu;
   inherit (lib) mkEnableOption mkIf mkOption types;
 
-  scriptFile = pkgs.replaceVars ./bluetooth-menu.sh {
-    scanTimeout = toString cfg.scanTimeout;
-  };
-
   bluetoothMenu = pkgs.writeShellApplication {
     name = "bluetooth-menu";
     runtimeInputs = with pkgs; [
@@ -20,11 +16,10 @@ let
       libnotify
       gawk
       gnused
+      gnugrep
+      coreutils
     ];
-    text = ''
-      # shellcheck source=/dev/null
-      source "${scriptFile}"
-    '';
+    text = "SCAN_TIMEOUT=${toString cfg.scanTimeout}\n" + builtins.readFile ./bluetooth-menu.sh;
   };
 
   bluetoothMenuDesktopItem = pkgs.makeDesktopItem {

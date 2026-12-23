@@ -8,5 +8,7 @@
     ./keepass-menu
     ./bluetooth-menu
     ./power-menu
+    ./tailscale-menu
+    ./audio-menu
   ];
 }

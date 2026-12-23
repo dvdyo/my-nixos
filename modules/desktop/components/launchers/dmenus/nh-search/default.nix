@@ -23,6 +23,7 @@ let
         wl-clipboard
         libnotify
         xdg-utils
+        coreutils
       ];
       text = concatMapStrings (f: builtins.readFile f + "\n") [
         ./lib.sh

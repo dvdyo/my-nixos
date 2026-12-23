@@ -112,7 +112,7 @@ binds {
     "Mod+Alt+S" { spawn "ocr-screenshot"; }
     "Mod+V" { spawn-sh "cliphist list | fuzzel --dmenu --with-nth 2 | cliphist decode | wl-copy"; }
     "Mod+Shift+V" { spawn-sh "cliphist list | fuzzel --dmenu --with-nth 2 | cliphist delete"; }
-    "Mod+Period" { spawn "rofimoji" "--prompt" " " "--files" "nerd_font" "kaomoji" "gothic" "--selector" "fuzzel" "--clipboarder" "wl-copy" "--action" "copy"; }
+    "Mod+Period" { spawn "rofimoji"; }
     // Screen locking
     "Mod+Alt+L" { spawn "gtklock" "-d"; }
 }

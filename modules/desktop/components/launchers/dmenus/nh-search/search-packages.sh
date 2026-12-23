@@ -1,8 +1,11 @@
+BROWSER_CMD="${BROWSER:-xdg-open}"
 LIMIT="${NH_SEARCH_FUZZEL_LIMIT:-40}"
 TERMINAL="${NH_SEARCH_TERMINAL:-footclient}"
 
 query=$(nh_search_prompt "Search nixpkgs...") || exit 0
 [ -z "$query" ] && exit 0
+
+nh_search_notify_transient "Searching nixpkgs for '$query'..."
 
 results=$(nh search packages "$query" --json --limit "$LIMIT" 2>/dev/null) || {
     nh_search_notify "Search failed (no network, or nh error)"
@@ -26,17 +29,18 @@ selection=$(printf '%s' "$results" | jq -r '
         )
       ]
     | @tsv
-' | nh_search_pick "Select package...")
+' | nh_search_pick "Select package...") || exit 0
 
 [ -z "$selection" ] && exit 0
 attr=$(printf '%s' "$selection" | cut -f1)
 
-action=$(printf '%s\n%s\n%s\n%s\n' \
+action=$(printf '%s\n' \
     "Copy attribute name ($attr)" \
     "Copy nixpkgs#$attr" \
     "nix shell nixpkgs#$attr (open terminal)" \
-    "nix run nixpkgs#$attr" \
-    | nh_search_pick_action "Action for $attr...")
+    "nix run nixpkgs#$attr (open terminal)" \
+    "Open on search.nixos.org" \
+    | nh_search_pick_action "Action for $attr...") || exit 0
 
 [ -z "$action" ] && exit 0
 
@@ -50,9 +54,13 @@ case "$action" in
         nh_search_notify "Copied 'nixpkgs#$attr'"
         ;;
     "nix shell"*)
-        "$TERMINAL" -e sh -c "nix shell nixpkgs#$attr; exec \$SHELL" &
+        "$TERMINAL" -e nix shell "nixpkgs#$attr" </dev/null >/dev/null 2>&1 &
         ;;
     "nix run"*)
-        nix run "nixpkgs#$attr" &
+        "$TERMINAL" -e nix run "nixpkgs#$attr" </dev/null >/dev/null 2>&1 &
+        ;;
+    "Open on search.nixos.org"*)
+        encoded=$(nh_search_urlencode "$attr")
+        "$BROWSER_CMD" "https://search.nixos.org/packages?query=$encoded" </dev/null >/dev/null 2>&1 &
         ;;
 esac
