@@ -27,12 +27,18 @@ let
     name = "tailscale-menu";
     desktopName = "Tailscale Menu";
     comment = "Manage Tailscale connection, exit nodes, and peers";
-    icon = "network-vpn";
+    icon = "preferences-system-network-sharing";
     exec = "${tailscaleMenu}/bin/tailscale-menu";
     terminal = false;
     categories = [
       "System"
       "Network"
+    ];
+    keywords = [
+      "vpn"
+      "tailnet"
+      "exit-node"
+      "network"
     ];
     noDisplay = false;
   };

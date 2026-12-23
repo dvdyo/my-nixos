@@ -26,13 +26,24 @@ let
     name = "audio-menu";
     desktopName = "Audio Menu";
     comment = "Switch default PipeWire audio output or input device";
-    icon = "audio-speakers";
+    icon = "multimedia-volume-control";
     exec = "${audioMenu}/bin/audio-menu";
     terminal = false;
     categories = [
       "AudioVideo"
       "Audio"
       "Utility"
+    ];
+    keywords = [
+      "sound"
+      "volume"
+      "output"
+      "input"
+      "sink"
+      "source"
+      "microphone"
+      "headphones"
+      "speakers"
     ];
     noDisplay = false;
   };
