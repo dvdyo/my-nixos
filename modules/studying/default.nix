@@ -20,9 +20,9 @@ in
 
   config = mkIf cfg.enable {
     custom.studying = {
-      ciscoPacketTracer.enable = mkDefault true;
-      anki.enable = mkDefault true;
-      docling.enable = mkDefault true;
+      ciscoPacketTracer.enable = mkDefault false;
+      anki.enable = mkDefault false;
+      docling.enable = mkDefault false;
     };
   };
 }

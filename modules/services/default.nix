@@ -37,6 +37,7 @@ in
       sunshine.enable = mkDefault false;
       tailscale.enable = mkDefault true;
       openssh.enable = mkDefault false;
+      freerdp.enable = mkDefault false;
     };
   };
 }

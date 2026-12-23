@@ -66,11 +66,36 @@
   boot.kernel.sysctl = {
     "vm.swappiness" = 10;
   };
-  # ASUS Specifics
-  services.asusd = {
-    enable = true;
+  # ASUS hardware defaults (replaces asusd/asusctl)
+  systemd.services.asus-hardware-defaults = {
+    description = "Set ASUS battery charge limit and static keyboard RGB";
+    wantedBy = [ "multi-user.target" ];
+    after = [
+      "sysinit.target"
+      "systemd-modules-load.service"
+    ];
+    serviceConfig.Type = "oneshot";
+    path = [ pkgs.coreutils ];
+    script = ''
+      applied=0
+      for _ in 1 2 3 4 5 6 7 8 9 10; do
+        for bat in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+          if [ -w "$bat" ]; then
+            echo 80 > "$bat"
+            applied=1
+          fi
+        done
+        if [ "$applied" = 1 ]; then
+          break
+        fi
+        sleep 1
+      done
+
+      if [ -w /sys/class/leds/asus::kbd_backlight/kbd_rgb_mode ]; then
+        echo "0 0 68 30 11 1" > /sys/class/leds/asus::kbd_backlight/kbd_rgb_mode
+      fi
+    '';
   };
-  services.supergfxd.enable = false;
   systemd.targets = {
     sleep.enable = false;
     suspend.enable = false;

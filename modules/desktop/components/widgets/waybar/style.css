@@ -34,7 +34,7 @@ window#waybar {
   background: @orange;
 }
 
-#clock, #battery, #wireplumber, #tray, #language, #weather {
+#clock, #battery, #wireplumber, #tray, #language, #weather, #custom-power-profile {
   padding: 0 10px;
 }
 
@@ -46,6 +46,19 @@ window#waybar {
 #custom-weather {
   color: @green;
   border-bottom: 5px solid @green;
+}
+
+#custom-power-profile {
+  color: @green;
+  border-bottom: 5px solid @green;
+}
+
+#custom-power-profile.balanced {
+  color: @yellow;
+}
+
+#custom-power-profile.performance {
+  color: @red;
 }
 
 #wireplumber {

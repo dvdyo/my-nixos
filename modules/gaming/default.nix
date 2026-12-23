@@ -21,8 +21,8 @@ in
 
   config = mkIf cfg.enable {
     custom.gaming = {
-      pineconemc.enable = mkDefault true;
-      steam.enable = mkDefault true;
+      pineconemc.enable = mkDefault false;
+      steam.enable = mkDefault false;
       lutris.enable = mkDefault false;
       rimsort.enable = mkDefault false;
     };
