@@ -13,7 +13,7 @@ in
     ./ncmpcpp.nix
     ./mpd.nix
     ./zathura
-    ./easyeffects.nix
+    ./easyeffects
   ];
 
   options.custom.media = {
