@@ -1,9 +1,10 @@
 PW_MENU=(fuzzel --dmenu --lines=0 --width=70)
 LIST_MENU=(fuzzel --dmenu --width=50)
 ACTION_MENU=(fuzzel --dmenu --lines=6 --width=50)
+TAB=$'\t'
 
 notify_info() {
-    notify-send "KeePass Menu" "$1" || true
+    notify-send -h int:transient:1 "KeePass Menu" "$1" || true
 }
 
 notify_err() {
@@ -81,6 +82,37 @@ fetch_totp() {
     fi
 }
 
+get_focused_window() {
+    local json id app title label
+    command -v niri >/dev/null 2>&1 || return 0
+    command -v jq >/dev/null 2>&1 || return 0
+    json=$(niri msg -j focused-window 2>/dev/null) || return 0
+    id=$(jq -r 'if type == "object" and (.id != null) then (.id | tostring) else "" end' <<<"$json" 2>/dev/null || true)
+    [ -n "$id" ] || return 0
+    app=$(jq -r '.app_id // ""' <<<"$json" 2>/dev/null || true)
+    title=$(jq -r '.title // ""' <<<"$json" 2>/dev/null || true)
+    if [ -n "$app" ] && [ -n "$title" ]; then
+        label="$app - $title"
+    else
+        label="${app:-$title}"
+    fi
+    if [ "${#label}" -gt 48 ]; then
+        label="${label:0:45}..."
+    fi
+    printf '%s\t%s\n' "$id" "$label"
+}
+
+verify_focus() {
+    local current current_id
+    [ -n "$target_id" ] || return 0
+    current=$(get_focused_window)
+    current_id="${current%%"$TAB"*}"
+    if [ "$current_id" != "$target_id" ]; then
+        notify_err "Focused window changed; aborted typing"
+        exit 1
+    fi
+}
+
 type_text() {
     if ! printf '%s' "$1" | wtype -; then
         notify_err "wtype failed to type $2"
@@ -88,48 +120,17 @@ type_text() {
     fi
 }
 
-scrub_cliphist() {
-    local target="$1"
-    local -a items=()
-    local item=""
-    local decoded=""
-    local count=0
-
-    command -v cliphist >/dev/null 2>&1 || return 0
-    sleep 0.5
-    mapfile -t items < <(cliphist list 2>/dev/null || true)
-    for item in "${items[@]}"; do
-        if [ -z "$item" ]; then
-            continue
-        fi
-        decoded=$(printf '%s\n' "$item" | cliphist decode 2>/dev/null || true)
-        if [[ "$decoded" == "$target" ]]; then
-            printf '%s\n' "$item" | cliphist delete >/dev/null 2>&1 || true
-        fi
-        count=$((count + 1))
-        if [ "$count" -ge 5 ]; then
-            break
-        fi
-    done
-}
-
 copy_sensitive() {
     local val="$1" label="$2" timeout="$3"
-    local used_sensitive=0
 
-    if printf '%s' "$val" | wl-copy --sensitive 2>/dev/null; then
-        used_sensitive=1
-    elif ! printf '%s' "$val" | wl-copy; then
-        notify_err "wl-copy failed to copy $label"
+    if ! printf '%s' "$val" | wl-copy --sensitive; then
+        notify_err "wl-copy --sensitive failed; refused to copy $label"
         exit 1
     fi
 
     notify_info "Copied $label for $entry (clears in ${timeout}s)"
     unset -v password entries user secret totp
     (
-        if [ "$used_sensitive" -eq 0 ]; then
-            scrub_cliphist "$val"
-        fi
         sleep "$timeout"
         if [[ "$(wl-paste --no-newline 2>/dev/null || true)" == "$val" ]]; then
             wl-copy --clear || true
@@ -140,6 +141,13 @@ copy_sensitive() {
 if [ ! -f "$DB" ]; then
     notify_err "Database not found: $DB"
     exit 1
+fi
+
+target_info=$(get_focused_window)
+target_id="${target_info%%"$TAB"*}"
+target_label=""
+if [ -n "$target_id" ]; then
+    target_label="${target_info#*"$TAB"}"
 fi
 
 errfile=$(mktemp)
@@ -183,6 +191,7 @@ if [ -z "$entry" ]; then
     exit 0
 fi
 
+action_prompt="$entry${target_label:+ -> [$target_label]}: "
 if ! action=$(
     printf '%s\n' \
         "Autotype (user + pass)" \
@@ -191,7 +200,7 @@ if ! action=$(
         "Type TOTP" \
         "Copy password (15s)" \
         "Copy TOTP (30s)" |
-        "${ACTION_MENU[@]}" --prompt "$entry: "
+        "${ACTION_MENU[@]}" --prompt "$action_prompt"
 ); then
     exit 0
 fi
@@ -204,6 +213,7 @@ case "$action" in
         fetch_user
         fetch_secret
         sleep 0.3
+        verify_focus
         type_text "$user" "username"
         if ! wtype -k Tab; then
             notify_err "wtype failed to press Tab"
@@ -214,16 +224,19 @@ case "$action" in
     "Type password")
         fetch_secret
         sleep 0.3
+        verify_focus
         type_text "$secret" "password"
         ;;
     "Type username")
         fetch_user
         sleep 0.3
+        verify_focus
         type_text "$user" "username"
         ;;
     "Type TOTP")
         fetch_totp
         sleep 0.3
+        verify_focus
         type_text "$totp" "TOTP"
         ;;
     "Copy password (15s)")

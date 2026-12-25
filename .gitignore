@@ -11,3 +11,20 @@ devenv.local.yaml
 .envrc
 # pre-commit
 .pre-commit-config.yaml
+
+# Editor swap & backup files
+*.swp
+*.swo
+*~
+
+# Local secrets & environment files
+.env
+.env.*
+*.key
+*.pem
+*.kdbx
+*.ovpn
+
+# Nix build outputs
+result
+result-*

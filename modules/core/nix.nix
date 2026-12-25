@@ -21,7 +21,8 @@ in
       {
         settings = {
           experimental-features = [ "nix-command" "flakes" ];
-          trusted-users = [ "@wheel" ];
+          # Keep trusted-users restricted to root (default); declare any extra
+          # binary caches statically via extra-substituters / extra-trusted-public-keys.
           # Optimization: make flake commands faster by using local pins
           flake-registry = "";
         };

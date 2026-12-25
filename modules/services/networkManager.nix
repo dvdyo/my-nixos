@@ -20,14 +20,25 @@ in
       wifi.backend = "iwd";
     };
 
+    # With the iwd backend, MAC randomization must be configured in iwd directly.
+    # "network" generates a stable per-SSID randomized MAC (hides hardware MAC
+    # across networks while staying consistent on your home router).
+    networking.wireless.iwd.settings.General = {
+      AddressRandomization = "network";
+    };
+
     # Enable systemd-resolved for DNS caching and better integration
     services.resolved = {
       enable = true;
       settings.Resolve = {
-        DNSSEC = "false";
+        DNSOverTLS = "opportunistic";
+        DNSSEC = "allow-downgrade";
         Domains = [ "~." ];
-        DNS = [ "1.1.1.1" ];
-        FallbackDNS = [ "8.8.8.8" ];
+        DNS = [ "1.1.1.1#cloudflare-dns.com" ];
+        FallbackDNS = [
+          "9.9.9.9#dns.quad9.net"
+          "8.8.8.8#dns.google"
+        ];
       };
     };
 

@@ -7,8 +7,8 @@
 }:
 let
   cfg = config.custom.git;
-  inherit (lib) mkEnableOption mkOption mkIf;
-  inherit (lib.types) str;
+  inherit (lib) mkEnableOption mkOption mkIf optionalAttrs;
+  inherit (lib.types) nullOr str;
 in
 {
   options.custom.git = {
@@ -19,8 +19,8 @@ in
       description = "Git user name";
     };
     userEmail = mkOption {
-      type = str;
-      default = "153532812+dvdyo@users.noreply.github.com";
+      type = nullOr str;
+      default = null;
       description = "Git user email";
     };
   };
@@ -38,6 +38,8 @@ in
       settings = {
         user = {
           name = cfg.userName;
+        }
+        // optionalAttrs (cfg.userEmail != null) {
           email = cfg.userEmail;
         };
         init.defaultBranch = "main";

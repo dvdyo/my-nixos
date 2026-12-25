@@ -1,12 +1,11 @@
 {
   lib,
   config,
-  username,
   ...
 }:
 let
   cfg = config.custom.services.sunshine;
-  inherit (lib) mkEnableOption mkForce mkIf;
+  inherit (lib) mkEnableOption mkIf;
 in
 {
   options.custom.services.sunshine.enable = mkEnableOption "Enable sunshine";
@@ -14,23 +13,33 @@ in
     services.sunshine = {
       enable = true;
       autoStart = false;
-      capSysAdmin = true;
-      openFirewall = true;
+      # Keep CAP_SYS_ADMIN disabled (PipeWire capture works without it);
+      # set to true only if DRM/KMS capture is required.
+      capSysAdmin = false;
+      # Avoid opening 9 ports across untrusted Wi-Fi; restrict to tailscale0 below.
+      openFirewall = false;
     };
-    services.avahi = {
-      # The Sunshine module in the current nixpkgs revision still sets the
-      # obsolete options. Override them with null to suppress its warnings.
-      publish = {
-        enable = mkForce null;
-        userServices = mkForce null;
-      };
-      settings.publish = {
-        "disable-publishing" = false;
-        "disable-user-service-publishing" = false;
-        "publish-addresses" = true;
-      };
+
+    networking.firewall.interfaces.tailscale0 = {
+      allowedTCPPorts = [
+        47984
+        47989
+        47990
+        48010
+      ];
+      allowedUDPPorts = [
+        47998
+        47999
+        48000
+        48002
+        48010
+      ];
     };
-    users.users.${username}.extraGroups = [ "uinput" ];
+
+    # Disable Avahi mDNS broadcasting enabled by default by upstream sunshine module
+    # (clients connect over Tailscale instead of LAN discovery).
+    services.avahi.enable = false;
+
     services.logind.settings.Login.HandleLidSwitch = "ignore";
   };
 }

@@ -19,6 +19,7 @@ let
       coreutils
       gnugrep
       gawk
+      jq
     ];
     text = ''
       DB=${lib.escapeShellArg cfg.database}

@@ -99,3 +99,19 @@ window-rule {
     default-column-width { proportion 0.60; }
     default-window-height { proportion 0.65; }
 }
+
+// Privacy: block sensitive apps, notifications, and launchers from screen capture
+window-rule {
+    match app-id="^org\\.keepassxc\\.KeePassXC$"
+    block-out-from "screen-capture"
+}
+
+layer-rule {
+    match namespace="^notifications$"
+    block-out-from "screen-capture"
+}
+
+layer-rule {
+    match namespace="^launcher$"
+    block-out-from "screen-capture"
+}

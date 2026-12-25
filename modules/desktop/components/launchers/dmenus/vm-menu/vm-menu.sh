@@ -11,7 +11,7 @@ pick_vm() {
     local raw_names n selected
     local -a vms=()
 
-    if ! raw_names=$(virsh --connect "$CONNECT" list --all --name 2>&1); then
+    if ! raw_names=$(virsh -r --connect "$CONNECT" list --all --name 2>&1); then
         notify critical "Failed to list VMs" "$raw_names"
         return 1
     fi
@@ -34,7 +34,7 @@ pick_vm() {
         {
             local item state
             for item in "${vms[@]}"; do
-                state=$(virsh --connect "$CONNECT" domstate "$item" 2>/dev/null || echo "unknown")
+                state=$(virsh -r --connect "$CONNECT" domstate "$item" 2>/dev/null || echo "unknown")
                 printf '%s\t%-24s (%s)\n' "$item" "$item" "$state"
             done
         } | fuzzel --dmenu --with-nth 2 --prompt "VM: "
@@ -117,7 +117,7 @@ start_vm() {
 vm=$(pick_vm)
 [ -z "$vm" ] && exit 0
 
-state=$(virsh --connect "$CONNECT" domstate "$vm" 2>/dev/null || echo "unknown")
+state=$(virsh -r --connect "$CONNECT" domstate "$vm" 2>/dev/null || echo "unknown")
 action=$(pick_action "$vm" "$state")
 [ -z "$action" ] && exit 0
 

@@ -88,7 +88,6 @@ in
           "ui.systemUsesDarkTheme" = true;
           "widget.use-xdg-desktop-portal.file-picker" = 1;
           "extensions.autoDisableScopes" = 0;
-          "extensions.update.enabled" = false;
         };
 
         # --- Extensions ---

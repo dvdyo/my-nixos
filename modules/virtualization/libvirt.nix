@@ -29,9 +29,9 @@ in
     # Optional GUI
     programs.virt-manager.enable = cfg.gui.enable;
 
-    # Add user to virtualization groups
+    # Keep only kvm (avoid root-equivalent libvirtd group); qemu:///system
+    # remains accessible via Polkit (passwordless read-only, auth_admin_keep manage).
     users.users.${username}.extraGroups = [
-      "libvirtd"
       "kvm"
     ];
   };

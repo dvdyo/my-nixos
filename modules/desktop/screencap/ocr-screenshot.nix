@@ -41,6 +41,7 @@ let
       preview="$(printf "%s" "$content" | cut -c1-200 | escape)"
 
       notify-send \
+        -h int:transient:1 \
         -h string:markup-body:1 \
         "OCR copied" \
         "<tt>$preview</tt>"

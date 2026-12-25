@@ -10,8 +10,16 @@ notify_ok() {
     notify-send -a "$APP_NAME" "Tailscale" "$1" || true
 }
 
+notify_sensitive() {
+    notify-send -a "$APP_NAME" -h int:transient:1 "Tailscale" "$1" || true
+}
+
 copy_to_clipboard() {
     printf '%s' "$1" | wl-copy
+}
+
+copy_sensitive_to_clipboard() {
+    printf '%s' "$1" | wl-copy --sensitive
 }
 
 run_ts() {
@@ -404,10 +412,10 @@ while true; do
         login)
             auth_url=$(jq -r '.AuthURL // ""' <<<"$status_json")
             if [ -n "$auth_url" ]; then
-                if copy_to_clipboard "$auth_url"; then
-                    notify_ok "Auth URL copied to clipboard: $auth_url"
+                if copy_sensitive_to_clipboard "$auth_url"; then
+                    notify_sensitive "Auth URL copied to clipboard (sensitive)"
                 else
-                    notify_err "Failed to copy auth URL. Visit: $auth_url"
+                    notify_err "Failed to copy auth URL to clipboard"
                 fi
             else
                 notify_ok "Run 'sudo tailscale up' in a terminal to authenticate"
@@ -416,10 +424,10 @@ while true; do
         machine-auth)
             auth_url=$(jq -r '.AuthURL // ""' <<<"$status_json")
             if [ -n "$auth_url" ]; then
-                if copy_to_clipboard "$auth_url"; then
-                    notify_ok "Machine requires approval. Auth URL copied: $auth_url"
+                if copy_sensitive_to_clipboard "$auth_url"; then
+                    notify_sensitive "Machine requires approval. Auth URL copied to clipboard (sensitive)"
                 else
-                    notify_err "Machine requires approval. Visit: $auth_url"
+                    notify_err "Machine requires approval. Failed to copy auth URL"
                 fi
             else
                 notify_ok "Machine requires approval in the Tailscale admin console"
